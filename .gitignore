@@ -23,6 +23,8 @@ dist/
 
 .agents/
 .claude/
+.codex/*
+!.codex/config.toml
 .opencode/
 skills-lock.json
 

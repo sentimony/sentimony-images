@@ -2,12 +2,12 @@
 
 ## Communication
 - **Language**: Ukrainian (українська мова)
-- **Update this file**: `AGENTS.md` holds the context for every agent; `CLAUDE.md` is a one-line `@AGENTS.md` import — edit AGENTS.md, never duplicate into CLAUDE.md. Always update it when new context is discovered or tasks are completed. **Keep it ≤128 lines** — trim stale notes when adding new ones
-- **Thinking process**: User appreciates detailed analysis and thinking process - share insights when working on complex tasks
+- **Update this file**: `AGENTS.md` holds the context for every agent; `CLAUDE.md` is a one-line `@AGENTS.md` import — edit AGENTS.md, never duplicate into CLAUDE.md. Always update it when new context is discovered or tasks are completed. **Keep it ≤128 lines** — trim stale notes when adding new ones. The tracked `.codex/config.toml` sets `project_doc_max_bytes = 65536`, the Codex limit for the instruction chain from the root to the working directory (not per file); Codex reads it only in a trusted project
+- **Thinking process**: User appreciates detailed analysis and thinking process - share insights when working on complex tasks. In replies to the user, give every mention of an issue, pull request or merge request as a Markdown link to it (`[#247](https://github.com/<owner>/<repo>/pull/247)`, from another repository `[<owner>/<repo>#66](...)`), in lists and tables too: the Claude Code terminal makes a link clickable, and a bare number is not
 
 ## Workflow
 - **Branches**: default branch is `main` (GitHub default + `origin/HEAD`). 2026-08-11 cleanup: `master` deleted (fully merged) plus five abandoned experiments (`Experiment-1`, `shadcn-overlays-and-lightbox`, `task4/A`, `task4/B`, `migrate-vite` — og-optimizer, reverse sort, shadcn/Reka UI). Netlify production branch switched to `main` too. Gotcha: `netlify api updateSite` silently ignores a partial `build_settings.repo_branch` and 422s on a partial `repo` — send the whole `repo` object (provider/repo_type/repo_url/repo_path/installation_id/cmd/dir) with only the branch changed
-- **No git worktrees (hard rule)**: Never run `git worktree add`, never use worktree-based skills (no `isolation: "worktree"`), never create isolated copies of the repo. All work — edits, tests, builds, commits — happens in the main checkout only. If a worktree already exists, do not commit from it or cherry-pick its stale branches; remove it with `git worktree remove` after confirming it holds no unmerged work.
+- **No git worktrees (hard rule)**: Never run `git worktree add`, never use worktree-based skills (no `isolation: "worktree"`), never create isolated copies of the repo. All work — edits, tests, builds, commits — happens in the main checkout only. If a worktree already exists, do not commit from it or cherry-pick its stale branches; remove it with `git worktree remove` after confirming it holds no unmerged work. Do not switch a worktree to `main` when you can avoid it. When you have to, do not leave `main` there for long: a branch checked out in a worktree blocks `git switch main` in the main checkout.
 
 ## Project Overview
 This is a **Digital Keeper** project for **Sentimony Records** - a Ukrainian psychedelic music label founded in 2007.
@@ -120,7 +120,7 @@ Inline `// NNN slug (role)` comments in `artist-images.ts` mirror sentimony-nuxt
 - [ ] check-images: кешувати відповідь API у `.cache/` (gitignored) як офлайн-fallback замість читання export із сусіднього репо
 
 ## CI
-`.github/workflows/ci.yml` (push у будь-яку гілку + PR; push потрібен Auto Reviewer, бо gate приймає CI лише з `push`/`workflow_dispatch`): `npm ci` → typecheck → build → install chromium → `test:pages`. `timeout-minutes: 10`, concurrency скасовує застарілі рани.
+`.github/workflows/ci.yml` (push у будь-яку гілку + PR; push потрібен Auto Reviewer, бо gate приймає CI лише з `push`/`workflow_dispatch`): `sh scripts/skills.sh` → `scripts/check-skills.sh` (у `.claude/skills` і `.agents/skills` рівно скіли, які вмикає `skills.sh`) → один `skl-x rm` → `check-skills.sh --removed` (нічого не лишилось, висячі симлінки теж) → `npm ci` → typecheck → build → install chromium → `test:pages`. `timeout-minutes: 10`, concurrency скасовує застарілі рани.
 - `.github/workflows/auto-reviewer.yaml` (`Auto Reviewer`): викликає `sentimony/github-workflows/.github/workflows/shared-auto-reviewer.yaml`, закріплений повним SHA коміту з `main` того репо з версією в коментарі (`@<sha> # vX.Y.Z`; закріплення лише в рядку `uses:` caller-а); після `CI` чекає job `smoke`. Секрети `AUTO_REVIEWER_YNGWALD`, `CLAUDE_CODE_OAUTH_TOKEN`. Робоча тека `.auto-reviewer/` gitignored. `workflow_run` бере caller з default-гілки, тож до мержу PR-копію запускає лише `pull_request`.
 - `scripts/smoke-pages.mjs`: `ROUTES` — **третє** місце синку роутів (з `app/router.ts` + `SPA_ROUTES` у server.mts). Нова сторінка = додати шлях у всі три. Запускає vite напряму (не через npx), щоб kill не лишав zombie на порту.
 
