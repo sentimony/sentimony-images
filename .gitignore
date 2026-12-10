@@ -25,3 +25,6 @@ dist/
 .claude/
 .opencode/
 skills-lock.json
+
+# Auto Reviewer work directory
+.auto-reviewer/
