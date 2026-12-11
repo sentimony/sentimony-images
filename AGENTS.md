@@ -2,19 +2,19 @@
 
 ## Communication
 - **Language**: Ukrainian (українська мова)
-- **Update this file**: `AGENTS.md` holds the context for every agent; `CLAUDE.md` is a one-line `@AGENTS.md` import — edit AGENTS.md, never duplicate into CLAUDE.md. Always update it when new context is discovered or tasks are completed. **Keep it ≤128 lines** — trim stale notes when adding new ones
-- **Thinking process**: User appreciates detailed analysis and thinking process - share insights when working on complex tasks
+- **Update this file**: `AGENTS.md` holds the context for every agent; `CLAUDE.md` is a one-line `@AGENTS.md` import — edit AGENTS.md, never duplicate into CLAUDE.md. Always update it when new context is discovered or tasks are completed. **Keep it ≤128 lines** — trim stale notes when adding new ones. The tracked `.codex/config.toml` sets `project_doc_max_bytes = 65536`, the Codex limit for the instruction chain from the root to the working directory (not per file); Codex reads it only in a trusted project
+- **Thinking process**: User appreciates detailed analysis and thinking process - share insights when working on complex tasks. In replies to the user, give every mention of an issue, pull request or merge request as a Markdown link to it (`[#247](https://github.com/<owner>/<repo>/pull/247)`, from another repository `[<owner>/<repo>#66](...)`), in lists and tables too: the Claude Code terminal makes a link clickable, and a bare number is not
 
 ## Workflow
 - **Branches**: default branch is `main` (GitHub default + `origin/HEAD`). 2026-08-11 cleanup: `master` deleted (fully merged) plus five abandoned experiments (`Experiment-1`, `shadcn-overlays-and-lightbox`, `task4/A`, `task4/B`, `migrate-vite` — og-optimizer, reverse sort, shadcn/Reka UI). Netlify production branch switched to `main` too. Gotcha: `netlify api updateSite` silently ignores a partial `build_settings.repo_branch` and 422s on a partial `repo` — send the whole `repo` object (provider/repo_type/repo_url/repo_path/installation_id/cmd/dir) with only the branch changed
-- **No git worktrees (hard rule)**: Never run `git worktree add`, never use worktree-based skills (no `isolation: "worktree"`), never create isolated copies of the repo. All work — edits, tests, builds, commits — happens in the main checkout only. If a worktree already exists, do not commit from it or cherry-pick its stale branches; remove it with `git worktree remove` after confirming it holds no unmerged work.
+- **No git worktrees (hard rule)**: Never run `git worktree add`, never use worktree-based skills (no `isolation: "worktree"`), never create isolated copies of the repo. All work — edits, tests, builds, commits — happens in the main checkout only. If a worktree already exists, do not commit from it or cherry-pick its stale branches; remove it with `git worktree remove` after confirming it holds no unmerged work. Do not switch a worktree to `main` when you can avoid it. When you have to, do not leave `main` there for long: a branch checked out in a worktree blocks `git switch main` in the main checkout.
 
 ## Project Overview
 This is a **Digital Keeper** project for **Sentimony Records** - a Ukrainian psychedelic music label founded in 2007.
 
 ### Related Projects
 - **sentimony-images** (this repo): Vue 3 + Vite SPA storing release/artist/event/playlist/video/background/SVG images
-- **sentimony-nuxt**: Main website with database at `/data/sentimony-db-export.json`
+- **sentimony-nuxt**: Main website; catalog source of truth `server/data/sentimony-db.yml` (сусідній `sentimony-db-export.json` - gitignored build-артефакт, не читати)
 
 ## Commands
 Node `24.15.0` (`nvm use`), npm ≥ 11.12.0 (`engines` у package.json).
@@ -28,7 +28,7 @@ npm run build    # Production build -> dist/
 npm run preview  # Preview the production build
 npm run deploy:stage   # Deploy preview (Netlify alias: stage)
 npm run deploy:prod    # Deploy to production
-npm run check:images  # Звірка img-папок з конфігами, read-only (авто-запуск після банера dev-сервера — плагін checkImages у vite.config.ts)
+npm run check:images  # Звірка img-папок з конфігами; у TTY пропонує [y/N] запустити fix:configs (авто-запуск після банера dev-сервера - плагін checkImages у vite.config.ts, там замість prompt хоткей f)
 npm run fix:configs   # Виправлення конфігів (вставки + переміщення за хронологією) з підтвердженням; --yes пропускає prompt
 npm run typecheck     # vue-tsc --noEmit: Vue app (SFC + app/vite.config) через сумісний TypeScript 6 API
 npm run typecheck:ts7 # Native TypeScript 7: netlify. CI запускає обидві typecheck-команди; спільний base: strict + noUncheckedIndexedAccess/noFallthroughCasesInSwitch/noImplicitOverride/exactOptionalPropertyTypes; scripts/*.mjs не типізуються (checkJs вимкнено)
@@ -39,9 +39,9 @@ Deploy auth: токен у `.env/.env.local` (`NETLIFY_AUTH_TOKEN`); dotenv-cli 
 
 ## check-images / fix-configs (scripts/)
 - Конфіги картинок живуть у `app/data/*.ts` (по одному на сторінку, `export const xxxImages = [...]`); сторінки їх імпортують. Коментарі-дати та групи-релізи в artist-images.ts — кураторські дані, зберігати
-- `check-images.mjs` (read-only) звіряє `public/assets/img/<folder>/` з `app/data/*.ts`: файл без запису в конфігу, запис без файла, дублікати, `_th` без пари `_xl` і навпаки, застарілі коментарі-дати releases (дата/UNRELEASED проти API), порушення хронології (releases + artists). Завжди exit 0, мовчить коли все чисто
-- `fix-configs.mjs` імпортує логіку з check-images.mjs, показує план і чекає підтвердження (`--yes`/`-y` пропускає; не-TTY без `--yes` нічого не змінює). Застосовує лише безпечні правки (insert/move, по одній з повторним аналізом), exit 1 при збої запису. Артисти вставляються в кінець групи свого першого релізу (`// дата slug`); якщо групи нема — лише рекомендація. Записи без файла та дублікати НЕ видаляє — лише рекомендує. Коментар-дата releases регенерується (`UNRELEASED` за coming_soon), інлайн-коментарі artists зберігаються
-- Дані релізів: `https://sentimony.com/api/releases` -> fallback `../sentimony-nuxt/data/sentimony-db-export.json` -> без даних пропускає хронологію. Поле `releases[].artists` (рядок зі slug через кому) дає першу появу артиста без парсингу HTML. Дати в коментарях конфігів можуть бути застарілі — джерело істини API
+- `check-images.mjs` звіряє `public/assets/img/<folder>/` з `app/data/*.ts`: файл без запису в конфігу, запис без файла, дублікати, `_th` без пари `_xl` і навпаки, застарілі коментарі-дати releases (дата/UNRELEASED проти каталогу), порушення хронології (releases + artists). Мовчить коли все чисто. Сам нічого не пише: у TTY після звіту питає `[y/N]` і делегує `fix-configs.mjs --yes` (exit-код дочірнього процесу пробрасується), у non-TTY/CI лише текстова підказка - exit 0. `confirm()` живе тут і імпортується у fix-configs
+- `fix-configs.mjs` імпортує логіку з check-images.mjs, показує план і чекає підтвердження (`--yes`/`-y` пропускає; не-TTY без `--yes` нічого не змінює). Застосовує лише безпечні правки (insert/move, по одній з повторним аналізом), exit 1 при збої запису. Артисти вставляються в кінець групи свого першого релізу (`// дата slug`); якщо групи нема - лише рекомендація. Записи без файла та дублікати НЕ видаляє - лише рекомендує. Коментар-дата releases регенерується (`UNRELEASED` за coming_soon), інлайн-коментарі artists зберігаються. Похідна мапа `releaseDates` у тому ж файлі теж звіряється й виправляється (вставка/оновлення; очікувана дата - з каталогу, не з коментаря масиву, щоб два застарілі місця не суперечили одне одному); зайвий ключ без запису в масиві - лише рекомендація
+- Дані релізів: `../sentimony-nuxt/server/data/sentimony-db.yml` (джерело істини; парситься devDep `yaml` через динамічний import) -> fallback `https://sentimony.com/api/releases` (для CI/без сусіднього чекауту) -> без даних пропускає хронологію. Порядок саме такий: API віддає **задеплоєний** каталог і відстає від незасинхронізованих правок yml - з API-first правка дати в yml не помічалась. Поле `releases[].artists` (рядок зі slug через кому) дає першу появу артиста без парсингу HTML
 
 ## create-th / create-og (scripts/, macOS)
 - `sh scripts/create-th.sh <a_xl.jpg> [more…] [-q 69] [-f]` — `_th.jpg` поруч, довша сторона 240px, пропорції зберігаються (`sips -Z`). `sips`-only, без залежностей
@@ -66,6 +66,7 @@ Vue 3 (`<script setup>` + TypeScript) · Vite · vue-router 5 · Tailwind CSS v4
 - Composables: `useImageSort` (`sortImages()` + size map, releases/artists), `useListSort`/`useImageSizes`, `useImageNavigation`, `useFileSize`. Усі 8 image-сторінок мають сортування за розміром (HEAD content-length); у router.ts 9 роутів (index + 8 image-сторінок) плюс catch-all NotFound.
 - Images: `public/assets/img/<folder>/`, thumbs `_th.jpg`, full-size `_xl.jpg`. Gotcha: grid item-компоненти (`Item`/`SvgItem`/`SvgImageItem`) навмисно вантажать `_xl` у сітці (`Item.vue`: `image.replace('_th.jpg','_xl.jpg')`) — не "виправляти" назад на `_th`. Конфіги в `app/data/*.ts` тримають `_th`-імена; `_xl` виводиться на льоту.
 - Image config arrays live in `app/data/*.ts`, not in pages — new page with images = data file in `app/data/` + entry in `PAGES` of `scripts/check-images.mjs`.
+- `checkImages` у vite.config.ts обгортає `printUrls` (звіт після банера, з `--no-prompt`) і `bindCLIShortcuts` (додає хоткей `f` → `fix-configs.mjs --yes`). Prompt під dev навмисно НЕ робимо: vite тримає власний readline на stdin для `r/u/q`, другий readline конфліктує з ним і ламає raw-mode
 - SPA fallback: `/* /.netlify/functions/server 200` в `public/_redirects` → `netlify/functions/server.mts`: логує промахи `[404] [BOT|USER] ip => path` (Netlify → Logs → Functions, 24h), віддає shell — 200 для відомих маршрутів, справжній 404 інакше. Нова сторінка = додати шлях у `SPA_ROUTES` функції (sync із `app/router.ts`). Реальні файли йдуть з CDN, функцію не чіпають.
 - `netlify/edge-functions/`: `blocking.ts`, `gone.ts`, `redirects.ts`, `remove-trailing-slash.ts` — спрацьовують до `_redirects`/fallback-функції.
 - Легасі-301 в `_redirects` мають пріоритет над fallback (first match) — **на проді**. Локально `netlify serve` бреше (301 провалюються у функцію), а `netlify dev` не пускає промахи до функції (Vite сам віддає shell) — перевіряти роутинг лише на stage-деплої.
@@ -73,9 +74,9 @@ Vue 3 (`<script setup>` + TypeScript) · Vite · vue-router 5 · Tailwind CSS v4
 
 ## Data Structure
 
-### Database Location
+### Database Location (source of truth; JSON export поруч - gitignored артефакт)
 ```
-/Users/ihororlovskyi/work/github/ihororlovskyi/sentimony-nuxt/data/sentimony-db-export.json
+/Users/ihororlovskyi/work/github/sentimony/sentimony-nuxt/server/data/sentimony-db.yml
 ```
 
 ### Key Fields in Database
@@ -99,11 +100,11 @@ Inline `// NNN slug (role)` comments in `artist-images.ts` mirror sentimony-nuxt
 - `check-images.mjs` has `CHRONOLOGY_EXEMPT` (currently `['irukanji']`) so the founder override doesn't trip the artist-chronology check.
 - Gotcha: `releases[].artists` sometimes uses a different slug than the artist's real `artists[].slug` (dashes dropped, alias name) — e.g. `ers`→`e-r-s`, `alientime`→`alien-time`, `ka`→`ka-art`. Such artists silently fall to the alphabetical tail unless aliased by hand when recomputing.
 - Manual overrides feed the recompute: `releases[].artists`/`db.events` lineups sometimes miss real credits (compiler DJs, co-organizers) the curator knows about but that never made it into sentimony-nuxt's data. These are injected as extra slugs on a specific release/event date before numbering runs (e.g. `va-true-story` compiled-by `iorlovskyi`+`zea`; `shift-space` co-organizer `hagen`), so the artist's number reflects their true first-appearance date, not a later DB-visible one.
-- No script commits this numbering to the repo yet — it was computed by hand once (session-local scripts, not checked in). Recompute from `sentimony-nuxt/data/sentimony-db-export.json` (`releases` + `events` + `artists`) plus the manual-override list above if the catalog changes.
-- `artist-images.ts` also exports three derived maps used by the Artists page, all regenerated from the file's own comments / the db-export — keep in sync when the catalog changes: `artistsWithoutImages` (slugs of `// 'slug'` commented artists with no portrait, shown as placeholder cards under the "All" toggle), `artistDates` (slug→first-appearance date, covers both portrait and placeholder artists; drives the Date Joined sort), and `artistIds` (slug→`category_id` from `db.artists[slug]`, shown as "Artist ID" in the lightbox; `ka`→`ka-art` aliased, `not in artist db` artists omitted). The Artists page weaves portrait + placeholder artists into one sorted list; the lightbox navigates portrait artists only.
+- No script commits this numbering to the repo yet - it was computed by hand once (session-local scripts, not checked in). Recompute from `sentimony-nuxt/server/data/sentimony-db.yml` (`releases` + `events` + `artists`) plus the manual-override list above if the catalog changes.
+- `artist-images.ts` also exports three derived maps used by the Artists page, all regenerated from the file's own comments / the catalog YAML - keep in sync when the catalog changes: `artistsWithoutImages` (slugs of `// 'slug'` commented artists with no portrait, shown as placeholder cards under the "All" toggle), `artistDates` (slug→first-appearance date, covers both portrait and placeholder artists; drives the Date Joined sort), and `artistIds` (slug→`category_id` from `db.artists[slug]`, shown as "Artist ID" in the lightbox; `ka`→`ka-art` aliased, `not in artist db` artists omitted). The Artists page weaves portrait + placeholder artists into one sorted list; the lightbox navigates portrait artists only.
 
 ## Key Files
-- `app/data/release-images.ts` - Release images sorted by date (~101 releases: 2007-2026); also exports `releaseDates` (slug→date, from the trailing `// YYYY-MM-DD` comments) for the lightbox Release Date line
+- `app/data/release-images.ts` - Release images sorted by date (~101 releases: 2007-2026); also exports `releaseDates` (slug→date) for the lightbox Release Date line - похідні дані, їх підтримує `fix:configs`
 - `app/data/artist-images.ts` - Artist images sorted by first appearance (~102 with portraits); also exports `artistsWithoutImages`, `artistDates`, `artistIds` (see Artist Numbering)
 
 ## Artists Without Release Connection
@@ -119,6 +120,10 @@ Inline `// NNN slug (role)` comments in `artist-images.ts` mirror sentimony-nuxt
 - [ ] check-images: кешувати відповідь API у `.cache/` (gitignored) як офлайн-fallback замість читання export із сусіднього репо
 
 ## CI
-`.github/workflows/ci.yml` (push у будь-яку гілку + PR; push потрібен Auto Reviewer, бо gate приймає CI лише з `push`/`workflow_dispatch`): `npm ci` → typecheck → build → install chromium → `test:pages`. `timeout-minutes: 10`, concurrency скасовує застарілі рани.
+`.github/workflows/ci.yml` (push у будь-яку гілку + PR; push потрібен Auto Reviewer, бо gate приймає CI лише з `push`/`workflow_dispatch`): `sh scripts/skills.sh` → `scripts/check-skills.sh` (у `.claude/skills` і `.agents/skills` рівно скіли, які вмикає `skills.sh`) → один `skl-x rm` → `check-skills.sh --removed` (нічого не лишилось, висячі симлінки теж) → `npm ci` → typecheck → build → install chromium → `test:pages`. `timeout-minutes: 10`, concurrency скасовує застарілі рани.
 - `.github/workflows/auto-reviewer.yaml` (`Auto Reviewer`): викликає `sentimony/github-workflows/.github/workflows/shared-auto-reviewer.yaml`, закріплений повним SHA коміту з `main` того репо з версією в коментарі (`@<sha> # vX.Y.Z`; закріплення лише в рядку `uses:` caller-а); після `CI` чекає job `smoke`. Секрети `AUTO_REVIEWER_YNGWALD`, `CLAUDE_CODE_OAUTH_TOKEN`. Робоча тека `.auto-reviewer/` gitignored. `workflow_run` бере caller з default-гілки, тож до мержу PR-копію запускає лише `pull_request`.
 - `scripts/smoke-pages.mjs`: `ROUTES` — **третє** місце синку роутів (з `app/router.ts` + `SPA_ROUTES` у server.mts). Нова сторінка = додати шлях у всі три. Запускає vite напряму (не через npx), щоб kill не лишав zombie на порту.
+
+## ADR
+
+1. Перед архітектурною зміною прочитай релевантні чинні рішення (`docs/adr`), [політику ADR](docs/adr-adoption/policy.md) і [шаблон](docs/adr-adoption/templates/adr.md); за суперечності покажи її власнику, а важливі погоджені рішення записуй за політикою.

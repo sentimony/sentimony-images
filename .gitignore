@@ -3,14 +3,16 @@ Thumbs.db
 .idea/
 __pycache__/
 
+*.local*
+*.env*
+
 node_modules/
 *.log
 .nuxt/
 .output/
 dist/
 
-.env
-.env.local
+!.env/
 .env/*
 !.env/.env.example
 
@@ -21,6 +23,8 @@ dist/
 
 .agents/
 .claude/
+.codex/*
+!.codex/config.toml
 .opencode/
 skills-lock.json
 

@@ -16,10 +16,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check skills.sh syntax
+        run: sh -n scripts/skills.sh
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+
+      # The checks read the skill list from scripts/skills.sh, so editing that file needs no
+      # change here.
+      - name: Install skills
+        run: sh scripts/skills.sh
+
+      - name: Check skills
+        run: sh scripts/check-skills.sh
+
+      - name: Remove skills
+        run: |
+          # shellcheck disable=SC2046 # one argument per skill name
+          npx -y --prefer-online skl-x rm $(sh scripts/check-skills.sh --list) -y -m sm
+
+      - name: Check skills removal
+        run: sh scripts/check-skills.sh --removed
 
       - run: npm ci
 
