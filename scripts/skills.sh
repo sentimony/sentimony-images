@@ -1,62 +1,170 @@
 #!/usr/bin/env sh
 set -e
 
-# ANTHROPIC SKILLS
-npx skills add https://github.com/anthropics/skills -s \
-  frontend-design \
-  -a codex claude-code -y
-  # algorithmic-art \
-  # brand-guidelines \
-  # canvas-design \
-  # doc-coauthoring \
-  # skill-creator \
-  # webapp-testing \
+# npx -y --prefer-online skl-x -v
+npx -y --prefer-online skl-x update
+# npx -y skills -v
+npx -y --prefer-online skl-x rm . -y -m sm
 
-# ANTHROPIC CLAUDE-PLUGINS-OFFICIAL
-npx skills add https://github.com/anthropics/claude-plugins-official -s \
-  claude-md-improver \
-  -a codex claude-code -y
-  # agent-development \
-  # claude-automation-recommender \
-  # command-development \
-  # hook-development \
-  # session-report \
-  # skill-development \
+# A "\ name" line disables that skill on purpose: skl-x gets " name" and skips it
 
-# OBRA SUPERPOWERS
-npx skills add https://github.com/obra/superpowers -s \
-  executing-plans \
-  finishing-a-development-branch \
-  test-driven-development \
-  systematic-debugging \
-  verification-before-completion \
-  using-git-worktrees \
-  requesting-code-review \
-  receiving-code-review \
-  dispatching-parallel-agents \
-  subagent-driven-development \
-  -a codex claude-code -y
-  # brainstorming \
-  # writing-plans \
-  # writing-skills \
+# SENTIMONY CROSS-AGENT https://github.com/sentimony/cross-agent
+npx -y --prefer-online skl-x add sentimony/cross-agent -s \
+  cross-agent \
+  -a codex claude-code -y -m sm
 
-# SENTIMONY SKILLS
-npx skills add https://github.com/sentimony/skills -s \
-  scope-triage \
-  plan-crafting \
-  web-debug \
-  vitest \
+# SENTIMONY AGENTIC WORKFLOW https://github.com/sentimony/agentic-workflow
+npx -y --prefer-online skl-x add sentimony/agentic-workflow -s \
+  resolve-issue \
+  specify \
+  plan-craft \
+  implement \
+  verify \
+  cr-request \
+  cr-received \
+  \ cross-cr \
+  reverse-cross-cr \
+  resolve-pr \
+  resolve-ci \
+  resume-task \
+  finalize \
+  -a codex claude-code -y -m sm
+
+# SENTIMONY SKILLS https://github.com/sentimony/skills
+npx -y --prefer-online skl-x add sentimony/skills -s \
+  \ scope-triage \
+  doc-preview \
+  \ plan-crafting \
+  \ inline-plan-dev \
+  \ subagents-implement \
+  worktree-isolation \
+  \ parallel-agents \
+  tdd \
+  \ request-review \
+  \ received-review \
+  \ cross-review \
+  \ reverse-cross-review \
+  debug \
+  playwright-debug \
+  agent-browser-debug \
+  \ verify-gate \
+  \ branch-finish \
+  frontend-craft \
   typescript \
-  echarts \
+  vitest \
+  \ echarts \
+  prose-craft \
   dashfix \
   negafix \
-  -a codex claude-code -y
+  maintain-agents-md \
+  session-learnings \
+  commit-all \
+  gh-switch \
+  secret-hygiene \
+  transfer-context \
+  \ skill-crafting \
+  -a codex claude-code -y -m sm
 
-# TASTE SKILL
-npx skills add https://github.com/Leonxlnx/taste-skill -s design-taste-frontend -a codex claude-code -y
+# # MATTPOCOCK SKILLS https://github.com/mattpocock/skills
+# npx -y --prefer-online skl-x add mattpocock/skills -s \
+#   grill-me \
+#   grill-with-docs \
+#   grilling \
+#   domain-modeling \
+#   improve-codebase-architecture \
+#   writing-for-agents \
+#   -a codex claude-code -y -m sm
 
-# IMPECCABLE
-npx skills add https://github.com/pbakaus/impeccable -s impeccable -a codex claude-code -y
+# # SHADCN UI https://github.com/shadcn/ui
+# npx -y --prefer-online skl-x add shadcn/ui -s \
+#   migrate-radix-to-base \
+#   shadcn \
+#   -a codex claude-code -y -m sm
 
-echo ""
-echo "npx skillio ls" && npx skillio ls
+# # CLOUDFLARE SKILLS https://github.com/cloudflare/skills
+# npx -y --prefer-online skl-x add cloudflare/skills -s \
+#   wrangler \
+#   cloudflare-one \
+#   workers-best-practices \
+#   durable-objects \
+#   -a codex claude-code -y -m sm
+
+# # ANTHROPIC SKILLS https://github.com/anthropics/skills
+# npx -y --prefer-online skl-x add anthropics/skills -s \
+#   frontend-design \
+#   algorithmic-art \
+#   brand-guidelines \
+#   canvas-design \
+#   doc-coauthoring \
+#   webapp-testing \
+#   -a codex claude-code -y -m sm
+
+# # ANTHROPIC CLAUDE-PLUGINS-OFFICIAL https://github.com/anthropics/claude-plugins-official
+# npx -y --prefer-online skl-x add anthropics/claude-plugins-official -s \
+#   agent-development \
+#   claude-md-improver \
+#   claude-automation-recommender \
+#   code-review \
+#   command-development \
+#   hook-development \
+#   session-report \
+#   skill-development \
+#   -a codex claude-code -y -m sm
+
+# # BORGHEI PROJECT-MANAGEMENT https://github.com/borghei/claude-skills
+# npx -y --prefer-online skl-x add borghei/claude-skills -s \
+#   agile-coach \
+#   scrum-master \
+#   sprint-retrospective \
+#   summarize-meeting \
+#   pm-interview-prep \
+#   cycle-time-analyzer \
+#   senior-pm \
+#   pm-onboarding \
+#   metrics-dashboard \
+#   interview-synthesis \
+#   pm-1on1s \
+#   people-analytics \
+#   -a codex claude-code -y -m sm
+
+# # BLADER HUMANIZER https://github.com/blader/humanizer
+# npx -y --prefer-online skl-x add blader/humanizer -s \
+#   humanizer \
+#   -a codex claude-code -y -m sm
+
+# # OBRA THE-ELEMENTS-OF-STYLE https://github.com/obra/the-elements-of-style
+# npx -y --prefer-online skl-x add obra/the-elements-of-style -s \
+#   writing-clearly-and-concisely \
+#   -a codex claude-code -y -m sm
+
+# # LEONXLNX TASTE-SKILL https://github.com/Leonxlnx/taste-skill
+# npx -y --prefer-online skl-x add Leonxlnx/taste-skill -s \
+#   design-taste-frontend \
+#   -a codex claude-code -y -m sm
+
+# # PBAKAUS IMPECCABLE https://github.com/pbakaus/impeccable
+# npx -y --prefer-online skl-x add pbakaus/impeccable -s \
+#   impeccable \
+#   -a codex claude-code -y -m sm
+
+# # VERCEL-LABS AGENT-SKILLS https://github.com/vercel-labs/agent-skills
+# npx -y --prefer-online skl-x add vercel-labs/agent-skills -s \
+#   web-design-guidelines \
+#   -a codex claude-code -y -m sm
+
+# # VERCEL-LABS AGENT-BROWSER https://github.com/vercel-labs/agent-browser
+# npx -y --prefer-online skl-x add vercel-labs/agent-browser -s \
+#   agent-browser \
+#   -a codex claude-code -y -m sm
+
+# LOCAL SKILLS
+skills_local="$(dirname "$0")/skills.local.sh"
+if [ -f "$skills_local" ]; then
+  sh "$skills_local"
+fi
+
+# npx -y --prefer-online skl-x -v
+npx -y --prefer-online skl-x ls -g -m sm
+npx -y --prefer-online skl-x ls -m sm
+# npx -y --prefer-online skl-x cst
+# npx -y --prefer-online skl-x usg -p 2d
