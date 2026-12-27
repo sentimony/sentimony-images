@@ -29,7 +29,7 @@ This is a **Digital Keeper** project for **Sentimony Records** - a Ukrainian psy
 Node `24.15.0` (`nvm use`), npm ≥ 11.12.0 (`engines` у package.json).
 ```bash
 npm install
-npm run setup    # Create required agent skill directories and empty env files when absent
+npm run setup    # Create agent skill directories and empty env files, turn off Claude Code attribution, install the commit-msg hook; runs before npm install
 npm run skills   # Install/update the controlled agent skill set (also runs automatically after npm install)
 npm run dev      # Vite dev server (http://localhost:5173; no --host — додай сам для доступу з LAN)
 npm run clean    # skillio rm + rm -rf node_modules (повне перевстановлення: clean -> install)
@@ -84,13 +84,7 @@ Vue 3 (`<script setup>` + TypeScript) · Vite · vue-router 5 · Tailwind CSS v4
 - PWA (content.sentimony.com, same-origin, без редиректів на sentimony.com — cross-origin `start_url` заборонений браузерами): `public/manifest.webmanifest` (theme `#052e16`, `categories`, **без `orientation`**), `public/sw.js` (навмисно network-first **без кешу** — існує лише щоб зробити застосунок installable), реєстрація SW у кінці `app/main.ts`, meta/link у `index.html`. Іконки `public/assets/img/pwa/` — `icon-{192,512}.png` (`purpose:any`) + окремі `icon-{192,512}-maskable.png` (~52% safe-zone, не переюзати `any`-іконку як maskable). Gotcha: `<meta name="mobile-web-app-capable">` (стандартний) + `apple-mobile-web-app-capable` для старих iOS — apple-only варіант deprecated, потрібні обидва.
 
 ## Data Structure
-
-### Database Location (source of truth; JSON export поруч - gitignored артефакт)
-```
-/Users/ihororlovskyi/work/github/sentimony/sentimony-nuxt/server/data/sentimony-db.yml
-```
-
-### Key Fields in Database
+### Key Fields in Database (`sentimony-nuxt/server/data/sentimony-db.yml`)
 - `releases[].slug` - release identifier (e.g., "va-fantazma")
 - `releases[].date` - release date in ISO format (e.g., "2007-02-09T12:00:00.000Z")
 - `releases[].tracklistCompact` - tracklist with artists in `<b>Artist Name</b>` tags
@@ -101,10 +95,7 @@ Vue 3 (`<script setup>` + TypeScript) · Vite · vue-router 5 · Tailwind CSS v4
 - **Artists**: `{slug}-{number}_th.jpg` (e.g., `harax-01_th.jpg`, `irukanji-02_th.jpg`)
 
 ## Sorting Logic
-Both `releaseImages` and `artistImages` are sorted by **release date (oldest first)**:
-- First release: va-fantazma (2007-02-09)
-- Artists appear in order of their first release appearance
-- Commented entries `// 'artist-slug'` = artists in releases but missing images
+Both `releaseImages` and `artistImages` are sorted by **release date (oldest first)**, starting from va-fantazma (2007-02-09); artists appear in order of their first release appearance.
 
 ## Artist Numbering (category_id)
 Inline `// NNN slug (role)` comments in `artist-images.ts` mirror sentimony-nuxt's `artists[].category_id` (3-digit badge on the site). Algorithm: `irukanji` forced `001` (label founder, pinned in a `// founder` block at the top, out of chronological order); everyone else numbered by first appearance walking `sentimony-nuxt` releases (date order, `releases[].artists` order) interleaved with events (`db.events`, by date); artists never appearing get the tail, alphabetical by slug. `// not in artist db` marks names with no artist record (feat. collaborators, or curator-added credits like artwork-only contributors) — never numbered.
@@ -118,16 +109,10 @@ Inline `// NNN slug (role)` comments in `artist-images.ts` mirror sentimony-nuxt
 - `app/data/release-images.ts` - Release images sorted by date (~101 releases: 2007-2026); also exports `releaseDates` (slug→date) for the lightbox Release Date line - похідні дані, їх підтримує `fix:configs`
 - `app/data/artist-images.ts` - Artist images sorted by first appearance (~102 with portraits); also exports `artistsWithoutImages`, `artistDates`, `artistIds` (see Artist Numbering)
 
-## Artists Without Release Connection
-`astrocat`, `gribessa`, `tairam` — origin unknown (not found in tracklistCompact/creditsCompact). `makus` — mastering engineer, appears in credits as service role.
-
-## Missing Artists
-~124 artists appear in releases but lack images — kept as `// 'artist-slug' (date release-slug)` comments in `artist-images.ts` for future reference; not duplicated here.
-
 ## Future Tasks
-- [ ] Add images for the ~124 missing artists
-- [ ] Verify astrocat, gribessa, tairam origin
-- [ ] Consider separate arrays for artwork/mastering roles
+- [ ] Add images for the ~124 artists that appear in releases but lack images: they are kept as `// 'artist-slug' (date release-slug)` comments in `artist-images.ts`
+- [ ] Verify the origin of `astrocat`, `gribessa`, `tairam` (not found in tracklistCompact/creditsCompact)
+- [ ] Consider separate arrays for artwork/mastering roles (`makus` is a mastering engineer, credited in a service role)
 - [ ] check-images: кешувати відповідь API у `.cache/` (gitignored) як офлайн-fallback замість читання export із сусіднього репо
 
 ## CI
