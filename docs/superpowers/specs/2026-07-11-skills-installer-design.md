@@ -2,7 +2,7 @@
 
 ## Goal
 
-Add a small, explicitly controlled installer for the project's shared agent skills, matching the approach used in `scrum-master-vacancy`.
+Add a small, explicitly controlled installer for the project's shared agent skills, matching the approach of an existing reference project.
 
 ## Interface
 

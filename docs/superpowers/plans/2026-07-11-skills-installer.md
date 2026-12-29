@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- Match `/Users/ihororlovskyi/work/github/io-upstars/scrum-master-vacancy/scripts/skills.sh` for installed sources, skill names, target agents, and non-interactive behavior.
+- Match the `scripts/skills.sh` of the reference project for installed sources, skill names, target agents, and non-interactive behavior.
 - Do not install `skillio` globally or add it to project dependencies.
 - Do not execute the installer as part of verification because it writes globally and into agent environments.
 - Code comments must be in English.
