@@ -193,7 +193,7 @@ Run:
 
 ```bash
 rg -F -- '- run: npm run typecheck:ts7' .github/workflows/ci.yml
-python /Users/ihororlovskyi/work/github/ihororlovskyi/sentimony-images/.agents/skills/typescript/scripts/inspect_typescript.py --root .
+python .agents/skills/typescript/scripts/inspect_typescript.py --root .
 node -e "const c=require('./tsconfig.base.json').compilerOptions; for (const k of ['noFallthroughCasesInSwitch','noImplicitOverride','exactOptionalPropertyTypes']) if (c[k] !== true) process.exit(1)"
 ```
 

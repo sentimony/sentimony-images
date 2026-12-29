@@ -37,7 +37,7 @@
 Run:
 
 ```bash
-python /Users/ihororlovskyi/work/github/ihororlovskyi/sentimony-images/.agents/skills/typescript/scripts/inspect_typescript.py --root .
+python .agents/skills/typescript/scripts/inspect_typescript.py --root .
 node -p "require('./node_modules/typescript/package.json').version"
 npm ls typescript vue-tsc --all
 ```
@@ -59,7 +59,7 @@ Expected: no project source imports the TypeScript compiler API.
 Run:
 
 ```bash
-python /Users/ihororlovskyi/work/github/ihororlovskyi/sentimony-images/.agents/skills/typescript/scripts/run_typecheck.py --root .
+python .agents/skills/typescript/scripts/run_typecheck.py --root .
 npx tsc -p netlify/tsconfig.json
 npm run build
 npm run test:pages
@@ -115,7 +115,7 @@ Run:
 
 ```bash
 npm run typecheck:ts7
-python /Users/ihororlovskyi/work/github/ihororlovskyi/sentimony-images/.agents/skills/typescript/scripts/run_typecheck.py --root .
+python .agents/skills/typescript/scripts/run_typecheck.py --root .
 ```
 
 Expected: native TypeScript 7 checks the Netlify tsconfig; the helper runs `vue-tsc --noEmit` against the TypeScript 6 API and checks the complete Vue application graph with zero errors. If either compiler path is wrong or `vue-tsc` crashes, stop without further workarounds.
@@ -137,7 +137,7 @@ Expected: build exits `0`; all 9 page smoke tests pass; diff check prints nothin
 Run:
 
 ```bash
-python /Users/ihororlovskyi/work/github/ihororlovskyi/sentimony-images/.agents/skills/typescript/scripts/inspect_typescript.py --root .
+python .agents/skills/typescript/scripts/inspect_typescript.py --root .
 git diff -- package.json package-lock.json
 ```
 
